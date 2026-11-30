@@ -33,7 +33,7 @@
 # patch step (see docs/development.md).
 
 version: 1
-verified: "2026-11-23"
+verified: "2026-11-30"
 
 specs:
   - service: CRS_Catalog
@@ -45,7 +45,7 @@ specs:
     state: identical
     upstream_sha256: 7f5d608f7eaec45a91bdeb6bbf6cbe5e962e7b18c61a3b11f50d10de7de05ff3
     local_sha256: 7f5d608f7eaec45a91bdeb6bbf6cbe5e962e7b18c61a3b11f50d10de7de05ff3
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: CRS_Conversion
     spec: crs_conversion/openapi.yaml
@@ -56,7 +56,7 @@ specs:
     state: identical
     upstream_sha256: 498c51e1f0dd9f547aaaed3ae1aeea7ea59c8454578a09666fff297f5b4d0f3a
     local_sha256: 498c51e1f0dd9f547aaaed3ae1aeea7ea59c8454578a09666fff297f5b4d0f3a
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Dataset
     spec: dataset/openapi.yaml
@@ -67,7 +67,7 @@ specs:
     state: identical
     upstream_sha256: d6599ee8736971630933517f2f50b11fc303a53b2d02a7dadc408943eefd695b
     local_sha256: d6599ee8736971630933517f2f50b11fc303a53b2d02a7dadc408943eefd695b
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Entitlements
     spec: entitlements/openapi.yaml
@@ -78,7 +78,7 @@ specs:
     state: identical
     upstream_sha256: 85d840e426cd3a3394c81a563a83bf482e738066e2731571489eeb3e58165a9e
     local_sha256: 85d840e426cd3a3394c81a563a83bf482e738066e2731571489eeb3e58165a9e
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: File
     spec: file/openapi.yaml
@@ -89,7 +89,7 @@ specs:
     state: identical
     upstream_sha256: 0a40ec132cafb6f585d95cab661e4e3e4ee0aed068c5a7d4bca641b9ad0fba32
     local_sha256: 0a40ec132cafb6f585d95cab661e4e3e4ee0aed068c5a7d4bca641b9ad0fba32
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Indexer
     spec: indexer/openapi.yaml
@@ -100,7 +100,7 @@ specs:
     state: identical
     upstream_sha256: 169992a1911f89610e3c0e0598c3f560dc900e55742bef4736c619f0693abcb8
     local_sha256: 169992a1911f89610e3c0e0598c3f560dc900e55742bef4736c619f0693abcb8
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Legal
     spec: legal/openapi.yaml
@@ -111,7 +111,7 @@ specs:
     state: identical
     upstream_sha256: d06a4e6eb395ea92e6efef723b7776d7b86e81accac76083b024b5252a984f94
     local_sha256: d06a4e6eb395ea92e6efef723b7776d7b86e81accac76083b024b5252a984f94
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Notification
     spec: notification/openapi.yaml
@@ -122,7 +122,7 @@ specs:
     state: identical
     upstream_sha256: 02e1f24e07fcb11458926763bc0ecb583d56f7c74cfbd94f7f858324a853af52
     local_sha256: 02e1f24e07fcb11458926763bc0ecb583d56f7c74cfbd94f7f858324a853af52
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Partition
     spec: partition/openapi.yaml
@@ -133,7 +133,7 @@ specs:
     state: identical
     upstream_sha256: 037b15bfb0d4d1a2d04eb4a5f14f9357bc6f3a2b5668b1f64915a2bab51e8ab6
     local_sha256: 037b15bfb0d4d1a2d04eb4a5f14f9357bc6f3a2b5668b1f64915a2bab51e8ab6
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Policy
     spec: policy/openapi.json
@@ -142,9 +142,9 @@ specs:
     ref: master
     url: https://community.opengroup.org/osdu/platform/security-and-compliance/policy/-/raw/master/docs/api/community/v1/openapi.json
     state: identical
-    upstream_sha256: 0a49187b445a7a4fe9cf5798ec74ab2a454d4c0cc511e582095d1279a5b467dd
-    local_sha256: 0a49187b445a7a4fe9cf5798ec74ab2a454d4c0cc511e582095d1279a5b467dd
-    verified: "2026-11-23"
+    upstream_sha256: fbcd020a1a8788ccc766aa525757ce4e4f4f2897c3b95f32dbe5a1cb736621dd
+    local_sha256: fbcd020a1a8788ccc766aa525757ce4e4f4f2897c3b95f32dbe5a1cb736621dd
+    verified: "2026-11-30"
 
   - service: Register
     spec: register/openapi.yaml
@@ -155,7 +155,7 @@ specs:
     state: identical
     upstream_sha256: 2791f8618aa156a22272b0ad9fc6fad1c392cea1e3a2f68f98e71ec0462b9734
     local_sha256: 2791f8618aa156a22272b0ad9fc6fad1c392cea1e3a2f68f98e71ec0462b9734
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Schema_Service
     spec: schema_service/openapi.yaml
@@ -166,7 +166,7 @@ specs:
     state: identical
     upstream_sha256: 2ec44ba7d30e3e98076c83df65975e4ef074b2c83dcfa63683091be9c1384b34
     local_sha256: 2ec44ba7d30e3e98076c83df65975e4ef074b2c83dcfa63683091be9c1384b34
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Search
     spec: search/openapi.yaml
@@ -177,7 +177,7 @@ specs:
     state: identical
     upstream_sha256: 2351885238f6334580e9220da9038cb8aa20edc38ffce08253f8330a01192f31
     local_sha256: 2351885238f6334580e9220da9038cb8aa20edc38ffce08253f8330a01192f31
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Storage
     spec: storage/openapi.yaml
@@ -188,7 +188,7 @@ specs:
     state: identical
     upstream_sha256: 4be71b3396aee5e560ddbff4a4540de9ca6c4e12f31f332938055371807a95b9
     local_sha256: 4be71b3396aee5e560ddbff4a4540de9ca6c4e12f31f332938055371807a95b9
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Unit_v2
     spec: unit/v2/openapi.yaml
@@ -199,7 +199,7 @@ specs:
     state: identical
     upstream_sha256: 4dfe065a6cdf388ced63cd35ca98a08daa1078533ea2eae80859011dd75c7f99
     local_sha256: 4dfe065a6cdf388ced63cd35ca98a08daa1078533ea2eae80859011dd75c7f99
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Unit_v3
     spec: unit/v3/openapi.yaml
@@ -210,7 +210,7 @@ specs:
     state: identical
     upstream_sha256: 791b2f6955b74e485bc93bed4a0bed54c818c5d1a28f13ee70a6556bd42002b1
     local_sha256: 791b2f6955b74e485bc93bed4a0bed54c818c5d1a28f13ee70a6556bd42002b1
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Wellbore_ddms
     spec: wellbore_ddms/openapi.json
@@ -221,7 +221,7 @@ specs:
     state: identical
     upstream_sha256: 4b124a923f0f0728185e9f3b166566c6210d31af0ba35d824dd7a608523c70a2
     local_sha256: 4b124a923f0f0728185e9f3b166566c6210d31af0ba35d824dd7a608523c70a2
-    verified: "2026-11-23"
+    verified: "2026-11-30"
 
   - service: Workflow
     spec: workflow/openapi.yaml
@@ -232,4 +232,4 @@ specs:
     state: identical
     upstream_sha256: 4c8751f0657efe3785da739e1082125696e12a568f5653543a8f8c7da4057916
     local_sha256: 4c8751f0657efe3785da739e1082125696e12a568f5653543a8f8c7da4057916
-    verified: "2026-11-23"
+    verified: "2026-11-30"
