@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1](https://github.com/equinor/osdu-csharp-client/compare/v4.0.0...v4.0.1) (2026-12-01)
+
+
+### Dependencies
+
+* Bump the nuget group with 1 update ([#162](https://github.com/equinor/osdu-csharp-client/issues/162)) ([9b6468c](https://github.com/equinor/osdu-csharp-client/commit/9b6468ca0dcb325c8f765a1ac72db234cc42c0ec))
+
 ## [4.0.0](https://github.com/equinor/osdu-csharp-client/compare/v3.0.3...v4.0.0) (2026-11-25)
 
 
