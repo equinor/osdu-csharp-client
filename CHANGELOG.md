@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.2](https://github.com/equinor/osdu-csharp-client/compare/v4.0.1...v4.0.2) (2026-12-08)
+
+
+### Dependencies
+
+* bump the github-actions group with 3 updates ([#165](https://github.com/equinor/osdu-csharp-client/issues/165)) ([b4188a1](https://github.com/equinor/osdu-csharp-client/commit/b4188a1f6de2e79a1e026957a5967299b50e6524))
+
 ## [4.0.1](https://github.com/equinor/osdu-csharp-client/compare/v4.0.0...v4.0.1) (2026-12-01)
 
 
