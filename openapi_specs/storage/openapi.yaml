@@ -22,8 +22,6 @@ tags:
 - name: health-check-api
   description: Health Check API
 - name: records
-  description: Copying record references management operations
-- name: records
   description: Records management operations
 - name: info
   description: Version info endpoint
@@ -1140,7 +1138,7 @@ paths:
           content:
             application/json:
               schema:
-                type: string
+                type: object
         "400":
           description: Bad Request
           content:
@@ -1313,7 +1311,7 @@ paths:
           content:
             application/json:
               schema:
-                type: string
+                type: object
         "400":
           description: Bad Request
           content:
@@ -1502,7 +1500,7 @@ paths:
           content:
             application/json:
               schema:
-                type: string
+                type: object
         "400":
           description: Bad Request
           content:

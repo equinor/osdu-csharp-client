@@ -20,8 +20,6 @@ tags:
   description: Dataset DMS and Dataset Registry related operations
 - name: health-check-api
   description: Health Check API
-- name: dataset
-  description: dataset api operations
 - name: info
   description: Version info endpoint
 paths:

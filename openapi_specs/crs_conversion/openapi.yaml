@@ -678,7 +678,6 @@ components:
           enum:
           - MD_Incl_Azim
           - MD_Inclination_Azimuth
-          - Md_Incl_Azim
           - dX_dY_dZ
           - MD_Incl
           example: MD_Inclination_Azimuth
