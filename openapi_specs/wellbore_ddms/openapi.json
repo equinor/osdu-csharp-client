@@ -2129,38 +2129,38 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDataSessionRequest",
-                "examples": {
-                  "full": {
-                    "summary": "Start update session at specific record version",
-                    "value": {
-                      "fromVersion": 123456789,
-                      "mode": "update"
-                    }
-                  },
-                  "overwrite": {
-                    "summary": "Start overwrite session",
-                    "value": {
-                      "mode": "overwrite"
-                    }
-                  },
-                  "set session meta": {
-                    "summary": "Start update session and session meta attributes",
-                    "value": {
-                      "meta": {
-                        "extendedLoadCompleted": true
-                      },
-                      "mode": "update"
-                    }
-                  },
-                  "update": {
-                    "summary": "Start update session",
-                    "value": {
-                      "mode": "update"
-                    }
+              "examples": {
+                "full": {
+                  "summary": "Start update session at specific record version",
+                  "value": {
+                    "fromVersion": 123456789,
+                    "mode": "update"
+                  }
+                },
+                "overwrite": {
+                  "summary": "Start overwrite session",
+                  "value": {
+                    "mode": "overwrite"
+                  }
+                },
+                "set session meta": {
+                  "summary": "Start update session and session meta attributes",
+                  "value": {
+                    "meta": {
+                      "extendedLoadCompleted": true
+                    },
+                    "mode": "update"
+                  }
+                },
+                "update": {
+                  "summary": "Start update session",
+                  "value": {
+                    "mode": "update"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateDataSessionRequest"
               }
             }
           },
@@ -2330,22 +2330,22 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSessionState",
-                "examples": {
-                  "abandon": {
-                    "summary": "Abandon session data",
-                    "value": {
-                      "state": "abandon"
-                    }
-                  },
-                  "commit": {
-                    "summary": "Commit session data",
-                    "value": {
-                      "state": "commit"
-                    }
+              "examples": {
+                "abandon": {
+                  "summary": "Abandon session data",
+                  "value": {
+                    "state": "abandon"
+                  }
+                },
+                "commit": {
+                  "summary": "Commit session data",
+                  "value": {
+                    "state": "commit"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSessionState"
               }
             }
           },
@@ -5762,38 +5762,38 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDataSessionRequest",
-                "examples": {
-                  "full": {
-                    "summary": "Start update session at specific record version",
-                    "value": {
-                      "fromVersion": 123456789,
-                      "mode": "update"
-                    }
-                  },
-                  "overwrite": {
-                    "summary": "Start overwrite session",
-                    "value": {
-                      "mode": "overwrite"
-                    }
-                  },
-                  "set session meta": {
-                    "summary": "Start update session and session meta attributes",
-                    "value": {
-                      "meta": {
-                        "extendedLoadCompleted": true
-                      },
-                      "mode": "update"
-                    }
-                  },
-                  "update": {
-                    "summary": "Start update session",
-                    "value": {
-                      "mode": "update"
-                    }
+              "examples": {
+                "full": {
+                  "summary": "Start update session at specific record version",
+                  "value": {
+                    "fromVersion": 123456789,
+                    "mode": "update"
+                  }
+                },
+                "overwrite": {
+                  "summary": "Start overwrite session",
+                  "value": {
+                    "mode": "overwrite"
+                  }
+                },
+                "set session meta": {
+                  "summary": "Start update session and session meta attributes",
+                  "value": {
+                    "meta": {
+                      "extendedLoadCompleted": true
+                    },
+                    "mode": "update"
+                  }
+                },
+                "update": {
+                  "summary": "Start update session",
+                  "value": {
+                    "mode": "update"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateDataSessionRequest"
               }
             }
           },
@@ -5963,22 +5963,22 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSessionState",
-                "examples": {
-                  "abandon": {
-                    "summary": "Abandon session data",
-                    "value": {
-                      "state": "abandon"
-                    }
-                  },
-                  "commit": {
-                    "summary": "Commit session data",
-                    "value": {
-                      "state": "commit"
-                    }
+              "examples": {
+                "abandon": {
+                  "summary": "Abandon session data",
+                  "value": {
+                    "state": "abandon"
+                  }
+                },
+                "commit": {
+                  "summary": "Commit session data",
+                  "value": {
+                    "state": "commit"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSessionState"
               }
             }
           },
@@ -8363,38 +8363,38 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDataSessionRequest",
-                "examples": {
-                  "full": {
-                    "summary": "Start update session at specific record version",
-                    "value": {
-                      "fromVersion": 123456789,
-                      "mode": "update"
-                    }
-                  },
-                  "overwrite": {
-                    "summary": "Start overwrite session",
-                    "value": {
-                      "mode": "overwrite"
-                    }
-                  },
-                  "set session meta": {
-                    "summary": "Start update session and session meta attributes",
-                    "value": {
-                      "meta": {
-                        "extendedLoadCompleted": true
-                      },
-                      "mode": "update"
-                    }
-                  },
-                  "update": {
-                    "summary": "Start update session",
-                    "value": {
-                      "mode": "update"
-                    }
+              "examples": {
+                "full": {
+                  "summary": "Start update session at specific record version",
+                  "value": {
+                    "fromVersion": 123456789,
+                    "mode": "update"
+                  }
+                },
+                "overwrite": {
+                  "summary": "Start overwrite session",
+                  "value": {
+                    "mode": "overwrite"
+                  }
+                },
+                "set session meta": {
+                  "summary": "Start update session and session meta attributes",
+                  "value": {
+                    "meta": {
+                      "extendedLoadCompleted": true
+                    },
+                    "mode": "update"
+                  }
+                },
+                "update": {
+                  "summary": "Start update session",
+                  "value": {
+                    "mode": "update"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateDataSessionRequest"
               }
             }
           },
@@ -8564,22 +8564,22 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSessionState",
-                "examples": {
-                  "abandon": {
-                    "summary": "Abandon session data",
-                    "value": {
-                      "state": "abandon"
-                    }
-                  },
-                  "commit": {
-                    "summary": "Commit session data",
-                    "value": {
-                      "state": "commit"
-                    }
+              "examples": {
+                "abandon": {
+                  "summary": "Abandon session data",
+                  "value": {
+                    "state": "abandon"
+                  }
+                },
+                "commit": {
+                  "summary": "Commit session data",
+                  "value": {
+                    "state": "commit"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSessionState"
               }
             }
           },
@@ -10234,38 +10234,38 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateDataSessionRequest",
-                "examples": {
-                  "full": {
-                    "summary": "Start update session at specific record version",
-                    "value": {
-                      "fromVersion": 123456789,
-                      "mode": "update"
-                    }
-                  },
-                  "overwrite": {
-                    "summary": "Start overwrite session",
-                    "value": {
-                      "mode": "overwrite"
-                    }
-                  },
-                  "set session meta": {
-                    "summary": "Start update session and session meta attributes",
-                    "value": {
-                      "meta": {
-                        "extendedLoadCompleted": true
-                      },
-                      "mode": "update"
-                    }
-                  },
-                  "update": {
-                    "summary": "Start update session",
-                    "value": {
-                      "mode": "update"
-                    }
+              "examples": {
+                "full": {
+                  "summary": "Start update session at specific record version",
+                  "value": {
+                    "fromVersion": 123456789,
+                    "mode": "update"
+                  }
+                },
+                "overwrite": {
+                  "summary": "Start overwrite session",
+                  "value": {
+                    "mode": "overwrite"
+                  }
+                },
+                "set session meta": {
+                  "summary": "Start update session and session meta attributes",
+                  "value": {
+                    "meta": {
+                      "extendedLoadCompleted": true
+                    },
+                    "mode": "update"
+                  }
+                },
+                "update": {
+                  "summary": "Start update session",
+                  "value": {
+                    "mode": "update"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateDataSessionRequest"
               }
             }
           },
@@ -10435,22 +10435,22 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSessionState",
-                "examples": {
-                  "abandon": {
-                    "summary": "Abandon session data",
-                    "value": {
-                      "state": "abandon"
-                    }
-                  },
-                  "commit": {
-                    "summary": "Commit session data",
-                    "value": {
-                      "state": "commit"
-                    }
+              "examples": {
+                "abandon": {
+                  "summary": "Abandon session data",
+                  "value": {
+                    "state": "abandon"
+                  }
+                },
+                "commit": {
+                  "summary": "Commit session data",
+                  "value": {
+                    "state": "commit"
                   }
                 }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSessionState"
               }
             }
           },
