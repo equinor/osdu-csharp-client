@@ -26,7 +26,7 @@ public record OsduConfig
 
     public double TimeoutSeconds { get; init; } = 30.0;
 
-    /// <summary>Opt in to retries of eligible read-only requests on HTTP 429, 503 and 504.</summary>
+    /// <summary>Opt in to retries of eligible read-only requests on HTTP 429, 502, 503 and 504.</summary>
     public bool EnableReadRetries { get; init; }
 
     /// <summary>Maximum retries after the initial request, only when <see cref="EnableReadRetries"/> is true.</summary>

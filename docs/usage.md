@@ -199,7 +199,7 @@ using var osdu = new OsduClient(config, tokenProvider);
 environment settings. `RetryAttempts` counts retries **after** the first attempt;
 zero disables retries. Negative values are rejected.
 
-The policy retries only HTTP **429, 503, and 504** responses to bodyless GET/HEAD
+The policy retries only HTTP **429, 502, 503, and 504** responses to bodyless GET/HEAD
 requests and JSON POST requests to the configured Search service's exact `/query`
 and `/query_with_cursor` endpoints. Search endpoint overrides are supported.
 Search JSON bodies are buffered before sending so each retry has identical content.

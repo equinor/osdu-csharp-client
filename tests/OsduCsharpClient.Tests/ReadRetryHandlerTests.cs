@@ -103,6 +103,7 @@ public class ReadRetryHandlerTests
 
     [Theory]
     [InlineData("GET", 429)]
+    [InlineData("GET", 502)]
     [InlineData("GET", 503)]
     [InlineData("HEAD", 504)]
     public async Task EligibleReads_RetryOnlyConfiguredNumber(string method, int status)
@@ -180,7 +181,6 @@ public class ReadRetryHandlerTests
     [InlineData(403)]
     [InlineData(404)]
     [InlineData(500)]
-    [InlineData(502)]
     public async Task OtherStatuses_AreNotRetried(int status)
     {
         var transport = new StubHandler((_, _) =>
