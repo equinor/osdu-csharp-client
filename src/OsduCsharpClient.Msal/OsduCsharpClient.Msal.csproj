@@ -4,6 +4,7 @@
     <PackageId>Equinor.OsduCsharpClient.Msal</PackageId>
     <Version>4.0.2</Version>
     <RootNamespace>Equinor.OsduCsharpClient</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <PropertyGroup Label="Package">

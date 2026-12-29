@@ -1,5 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.Kiota.Abstractions.Serialization;
 
 namespace Equinor.OsduCsharpClient.Facade;
@@ -21,6 +23,9 @@ namespace Equinor.OsduCsharpClient.Facade;
 /// </remarks>
 public static class UntypedNodeJsonExtensions
 {
+    private const string ReflectionMessage =
+        "Uses reflection-based JSON serialization. With trimming or NativeAOT, use the overload that takes a JsonTypeInfo<T>.";
+
     /// <summary>
     /// Converts a <see cref="JsonNode"/> (or <see langword="null"/>) into the
     /// equivalent Kiota <see cref="UntypedNode"/> tree.
@@ -96,7 +101,7 @@ public static class UntypedNodeJsonExtensions
             case UntypedFloat f:
                 return JsonValue.Create(f.GetValue());
             default:
-                return JsonSerializer.SerializeToNode(node.GetValue());
+                return SerializeUnknownNode(node);
         }
     }
 
@@ -109,6 +114,8 @@ public static class UntypedNodeJsonExtensions
     /// <param name="value">The value to serialize.</param>
     /// <param name="options">Optional serializer options.</param>
     /// <returns>The value as an <see cref="UntypedNode"/> tree.</returns>
+    [RequiresUnreferencedCode(ReflectionMessage)]
+    [RequiresDynamicCode(ReflectionMessage)]
     public static UntypedNode ToUntypedNode<T>(this T value, JsonSerializerOptions? options = null) =>
         JsonSerializer.SerializeToNode(value, options).ToUntypedNode();
 
@@ -120,11 +127,46 @@ public static class UntypedNodeJsonExtensions
     /// <param name="node">The untyped node to deserialize.</param>
     /// <param name="options">Optional serializer options.</param>
     /// <returns>The deserialized value, or <see langword="default"/> for a JSON null.</returns>
+    [RequiresUnreferencedCode(ReflectionMessage)]
+    [RequiresDynamicCode(ReflectionMessage)]
     public static T? Deserialize<T>(this UntypedNode? node, JsonSerializerOptions? options = null)
     {
         var json = node.ToJsonNode();
         return json is null ? default : json.Deserialize<T>(options);
     }
+
+    /// <summary>
+    /// Serializes a value with source-generated metadata, so it also works with trimming and
+    /// NativeAOT.
+    /// </summary>
+    /// <typeparam name="T">The type of the value to convert.</typeparam>
+    /// <param name="value">The value to serialize.</param>
+    /// <param name="typeInfo">Metadata from a <c>JsonSerializerContext</c>.</param>
+    /// <returns>The value as an <see cref="UntypedNode"/> tree.</returns>
+    public static UntypedNode ToUntypedNode<T>(this T value, JsonTypeInfo<T> typeInfo) =>
+        JsonSerializer.SerializeToNode(value, typeInfo).ToUntypedNode();
+
+    /// <summary>
+    /// Deserializes with source-generated metadata, so it also works with trimming and
+    /// NativeAOT.
+    /// </summary>
+    /// <typeparam name="T">The target type.</typeparam>
+    /// <param name="node">The untyped node to deserialize.</param>
+    /// <param name="typeInfo">Metadata from a <c>JsonSerializerContext</c>.</param>
+    /// <returns>The deserialized value, or <see langword="default"/> for a JSON null.</returns>
+    public static T? Deserialize<T>(this UntypedNode? node, JsonTypeInfo<T> typeInfo)
+    {
+        var json = node.ToJsonNode();
+        return json is null ? default : json.Deserialize(typeInfo);
+    }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = UnknownNodeJustification)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = UnknownNodeJustification)]
+    private static JsonNode? SerializeUnknownNode(UntypedNode node) =>
+        JsonSerializer.SerializeToNode(node.GetValue());
+
+    private const string UnknownNodeJustification =
+        "Only reached for UntypedNode subclasses defined outside Kiota; ToJsonNode handles all of Kiota's own.";
 
     private static UntypedNode ConvertJsonValue(JsonValue value)
     {

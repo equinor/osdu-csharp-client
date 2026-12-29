@@ -81,31 +81,31 @@ public sealed class OsduClient : IDisposable
         _loggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
     }
 
-    public CrsCatalogClient    CrsCatalog    => Client<CrsCatalogClient>("crs_catalog");
-    public CrsConversionClient CrsConversion => Client<CrsConversionClient>("crs_conversion");
-    public DatasetClient       Dataset       => Client<DatasetClient>("dataset");
-    public EntitlementsClient  Entitlements  => Client<EntitlementsClient>("entitlements");
-    public FileClient          File          => Client<FileClient>("file");
-    public IndexerClient       Indexer       => Client<IndexerClient>("indexer");
-    public LegalClient         Legal         => Client<LegalClient>("legal");
-    public NotificationClient  Notification  => Client<NotificationClient>("notification");
-    public PartitionClient     Partition     => Client<PartitionClient>("partition");
-    public PolicyClient        Policy        => Client<PolicyClient>("policy");
-    public RegisterClient      Register      => Client<RegisterClient>("register");
-    public SchemaServiceClient SchemaService => Client<SchemaServiceClient>("schema_service");
+    public CrsCatalogClient    CrsCatalog    => Client("crs_catalog", a => new CrsCatalogClient(a));
+    public CrsConversionClient CrsConversion => Client("crs_conversion", a => new CrsConversionClient(a));
+    public DatasetClient       Dataset       => Client("dataset", a => new DatasetClient(a));
+    public EntitlementsClient  Entitlements  => Client("entitlements", a => new EntitlementsClient(a));
+    public FileClient          File          => Client("file", a => new FileClient(a));
+    public IndexerClient       Indexer       => Client("indexer", a => new IndexerClient(a));
+    public LegalClient         Legal         => Client("legal", a => new LegalClient(a));
+    public NotificationClient  Notification  => Client("notification", a => new NotificationClient(a));
+    public PartitionClient     Partition     => Client("partition", a => new PartitionClient(a));
+    public PolicyClient        Policy        => Client("policy", a => new PolicyClient(a));
+    public RegisterClient      Register      => Client("register", a => new RegisterClient(a));
+    public SchemaServiceClient SchemaService => Client("schema_service", a => new SchemaServiceClient(a));
 
     /// <summary>Renamed to <see cref="SchemaService"/>, matching the /api/schema-service route.</summary>
     [Obsolete("Renamed to SchemaService. This alias will be removed in a future major release.")]
     public SchemaServiceClient Schema        => SchemaService;
-    public SearchClient        Search        => Client<SearchClient>("search");
-    public StorageClient       Storage       => Client<StorageClient>("storage");
-    public UnitV2Client        UnitV2        => Client<UnitV2Client>("unit_v2");
-    public UnitV3Client        UnitV3        => Client<UnitV3Client>("unit_v3");
+    public SearchClient        Search        => Client("search", a => new SearchClient(a));
+    public StorageClient       Storage       => Client("storage", a => new StorageClient(a));
+    public UnitV2Client        UnitV2        => Client("unit_v2", a => new UnitV2Client(a));
+    public UnitV3Client        UnitV3        => Client("unit_v3", a => new UnitV3Client(a));
 
     /// <summary>The current default Unit version. Tracks <see cref="UnitV3"/>.</summary>
     public UnitV3Client        Unit          => UnitV3;
-    public WellboreDdmsClient  WellboreDdms  => Client<WellboreDdmsClient>("wellbore_ddms");
-    public WorkflowClient      Workflow      => Client<WorkflowClient>("workflow");
+    public WellboreDdmsClient  WellboreDdms  => Client("wellbore_ddms", a => new WellboreDdmsClient(a));
+    public WorkflowClient      Workflow      => Client("workflow", a => new WorkflowClient(a));
 
     /// <summary>
     /// Hand-written Wellbore DDMS bulk-data helpers for <c>application/x-parquet</c>
@@ -113,7 +113,7 @@ public sealed class OsduClient : IDisposable
     /// <see cref="WellboreDdms"/> client cannot express. Shares the same
     /// authenticated transport as <see cref="WellboreDdms"/>.
     /// </summary>
-    public WellboreDdmsBulkClient WellboreDdmsBulk => Client<WellboreDdmsBulkClient>("wellbore_ddms");
+    public WellboreDdmsBulkClient WellboreDdmsBulk => Client("wellbore_ddms", a => new WellboreDdmsBulkClient(a));
 
     /// <summary>
     /// Returns the authenticated Kiota request adapter for the given service attr name
@@ -129,9 +129,10 @@ public sealed class OsduClient : IDisposable
     /// (and its adapter) on first access. Keyed by client type rather than by
     /// <paramref name="serviceAttr"/> so that two client types may share one adapter —
     /// <see cref="WellboreDdms"/> and <see cref="WellboreDdmsBulk"/> both use
-    /// <c>wellbore_ddms</c>.
+    /// <c>wellbore_ddms</c>. Takes a constructor delegate rather than using reflection, which
+    /// trimming and NativeAOT break.
     /// </summary>
-    private T Client<T>(string serviceAttr) where T : class
+    private T Client<T>(string serviceAttr, Func<IRequestAdapter, T> create) where T : class
     {
         lock (_sync)
         {
@@ -139,7 +140,7 @@ public sealed class OsduClient : IDisposable
 
             if (_clients.TryGetValue(typeof(T), out var existing)) return (T)existing;
 
-            var client = (T)Activator.CreateInstance(typeof(T), GetOrCreateAdapter(serviceAttr))!;
+            var client = create(GetOrCreateAdapter(serviceAttr));
             _clients[typeof(T)] = client;
             return client;
         }
