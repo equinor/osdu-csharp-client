@@ -11,6 +11,9 @@
     <Description>Optional MSAL-based ITokenProvider implementations (interactive, device code, client credentials) for Equinor.OsduCsharpClient. Reference this package only if you want the library to acquire tokens via MSAL; otherwise implement ITokenProvider yourself and depend on the core package alone.</Description>
     <RepositoryUrl>https://github.com/equinor/osdu-csharp-client</RepositoryUrl>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/equinor/osdu-csharp-client</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>osdu;equinor;api-client;kiota</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -31,6 +34,10 @@
   <!-- Part of the shared framework from .NET 11. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\"/>
   </ItemGroup>
 
 </Project>
