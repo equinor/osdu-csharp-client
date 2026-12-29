@@ -1,10 +1,14 @@
 <Project>
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Runtime Async needs the .NET 11 runtime. The net10.0 build uses ordinary async state machines. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
     <Features>$(Features);runtime-async=on</Features>
   </PropertyGroup>
 

@@ -11,7 +11,6 @@
     <Description>C# client library for OSDU platform services, generated from OpenAPI specifications using Microsoft Kiota.</Description>
     <RepositoryUrl>https://github.com/equinor/osdu-csharp-client</RepositoryUrl>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +28,12 @@
     <PackageReference Include="Microsoft.Kiota.Serialization.Json" Version="2.1.6"/>
     <PackageReference Include="Microsoft.Kiota.Serialization.Multipart" Version="2.1.6"/>
     <PackageReference Include="Microsoft.Kiota.Serialization.Text" Version="2.1.6"/>
+  </ItemGroup>
+
+  <!-- Part of the shared framework from .NET 11. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0"/>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0"/>
   </ItemGroup>
 
 </Project>
