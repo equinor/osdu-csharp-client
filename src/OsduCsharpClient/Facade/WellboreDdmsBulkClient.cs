@@ -137,15 +137,37 @@ public sealed class WellboreDdmsBulkClient
     /// each chunk, then commits. The session is abandoned (best effort) if any step
     /// fails. Use this for large datasets (&gt; ~10M values or &gt; 3000 columns).
     /// </summary>
+    public Task<CommitSessionResponse> WriteParquetSessionAsync(
+        string recordId,
+        IEnumerable<Stream> chunks,
+        SessionUpdateMode mode = SessionUpdateMode.Update,
+        long fromVersion = 0,
+        WellboreBulkEntity entity = WellboreBulkEntity.WellLogs,
+        CancellationToken cancellationToken = default) =>
+        WriteParquetSessionAsync(
+            recordId, chunks, maxConcurrency: 1, mode, fromVersion, entity, cancellationToken);
+
+    /// <summary>
+    /// As the overload without <paramref name="maxConcurrency"/>, but uploads up to that many
+    /// chunks at a time. Wellbore DDMS accepts parallel chunks within one session.
+    /// </summary>
+    /// <remarks>
+    /// Chunks can arrive in any order, so upload overlapping chunks with a concurrency of one.
+    /// Each chunk must be its own stream. <paramref name="chunks"/> is enumerated lazily, so at
+    /// most <paramref name="maxConcurrency"/> chunks are in use at once. If one upload fails,
+    /// the others are cancelled and have stopped before the session is abandoned.
+    /// </remarks>
     public async Task<CommitSessionResponse> WriteParquetSessionAsync(
         string recordId,
         IEnumerable<Stream> chunks,
+        int maxConcurrency,
         SessionUpdateMode mode = SessionUpdateMode.Update,
         long fromVersion = 0,
         WellboreBulkEntity entity = WellboreBulkEntity.WellLogs,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(chunks);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxConcurrency, 1);
 
         var session = await OpenSessionAsync(
             recordId, mode, fromVersion, timeToLiveMinutes: null, entity,
@@ -154,9 +176,15 @@ public sealed class WellboreDdmsBulkClient
             ?? throw new OsduException("Session creation response contained no session id.");
         try
         {
-            foreach (var chunk in chunks)
-                await WriteSessionChunkParquetAsync(
-                    recordId, sessionId, chunk, entity, cancellationToken).ConfigureAwait(false);
+            await Parallel.ForEachAsync(
+                chunks,
+                new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = maxConcurrency,
+                    CancellationToken = cancellationToken,
+                },
+                async (chunk, ct) => await WriteSessionChunkParquetAsync(
+                    recordId, sessionId, chunk, entity, ct).ConfigureAwait(false)).ConfigureAwait(false);
             return await CommitSessionAsync(
                     recordId, sessionId, entity, cancellationToken).ConfigureAwait(false)
                 ?? throw new OsduException("Session commit returned an empty response.");

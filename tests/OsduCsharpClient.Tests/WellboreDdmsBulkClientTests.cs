@@ -35,6 +35,11 @@ public class WellboreDdmsBulkClientTests
             captured?.Add(capture);
             return responder(capture);
         });
+        return CreateClient(handler);
+    }
+
+    private static WellboreDdmsBulkClient CreateClient(MockHandler handler)
+    {
         var adapter = new HttpClientRequestAdapter(
             new AnonymousAuthenticationProvider(), httpClient: new HttpClient(handler))
         {
@@ -256,6 +261,102 @@ public class WellboreDdmsBulkClientTests
     }
 
     [Fact]
+    public async Task WriteParquetSession_UploadsChunksInParallelUpToTheLimit()
+    {
+        var gate = new Lock();
+        var bodies = new List<string>();
+        int active = 0, peak = 0, uploadedAtCommit = 0;
+        var twoInFlight = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = CreateClient(new MockHandler(async request =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/sessions")) return JsonResponse($$"""{"id":"{{SessionId}}"}""");
+            if (request.Method == HttpMethod.Patch)
+            {
+                lock (gate) uploadedAtCommit = bodies.Count;
+                return JsonResponse("""{"recordId":"rid-1","state":"committed"}""");
+            }
+
+            lock (gate)
+            {
+                peak = Math.Max(peak, ++active);
+                if (active == 2) twoInFlight.TrySetResult();
+            }
+            // Only completes if a second upload starts while this one is still running.
+            await twoInFlight.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var body = await request.Content!.ReadAsStringAsync();
+            lock (gate)
+            {
+                active--;
+                bodies.Add(body);
+            }
+            return JsonResponse("{}");
+        }));
+
+        await client.WriteParquetSessionAsync(
+            "rid-1",
+            Enumerable.Range(0, 6).Select(i => new MemoryStream(Encoding.UTF8.GetBytes($"c{i}"))),
+            maxConcurrency: 2,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, peak);
+        Assert.Equal(6, uploadedAtCommit);
+        Assert.Equal(["c0", "c1", "c2", "c3", "c4", "c5"], bodies.Order());
+    }
+
+    [Fact]
+    public async Task WriteParquetSession_ParallelFailureStopsUploadsThenAbandons()
+    {
+        var active = 0;
+        var activeAtAbandon = -1;
+        string? finalState = null;
+        var slowStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = CreateClient(new MockHandler(async (request, ct) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (path.EndsWith("/sessions")) return JsonResponse($$"""{"id":"{{SessionId}}"}""");
+            var body = await request.Content!.ReadAsStringAsync(ct);
+            if (request.Method == HttpMethod.Patch)
+            {
+                activeAtAbandon = Volatile.Read(ref active);
+                finalState = JsonDocument.Parse(body).RootElement.GetProperty("state").GetString();
+                return JsonResponse("{}");
+            }
+            if (body == "bad")
+            {
+                await slowStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+                return new HttpResponseMessage(HttpStatusCode.InternalServerError)
+                {
+                    Content = new StringContent("{}", Encoding.UTF8, "application/json"),
+                };
+            }
+
+            Interlocked.Increment(ref active);
+            slowStarted.TrySetResult();
+            try { await Task.Delay(Timeout.Infinite, ct); }
+            finally { Interlocked.Decrement(ref active); }
+            return JsonResponse("{}");
+        }));
+
+        var exception = await Assert.ThrowsAsync<ApiException>(() => client.WriteParquetSessionAsync(
+            "rid-1",
+            [new MemoryStream("slow"u8.ToArray()), new MemoryStream("bad"u8.ToArray())],
+            maxConcurrency: 2,
+            cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Equal(500, exception.ResponseStatusCode);
+        Assert.Equal("abandon", finalState);
+        Assert.Equal(0, activeAtAbandon);
+    }
+
+    [Fact]
+    public async Task WriteParquetSession_RejectsConcurrencyBelowOne() =>
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            CreateClient(_ => JsonResponse("{}")).WriteParquetSessionAsync(
+                "rid-1", [], maxConcurrency: 0,
+                cancellationToken: TestContext.Current.CancellationToken));
+
+    [Fact]
     public async Task ReadParquet_RejectsBlankRecordId()
     {
         var client = CreateClient(_ => ParquetResponse([]));
@@ -263,10 +364,16 @@ public class WellboreDdmsBulkClientTests
             client.ReadParquetAsync(" ", cancellationToken: TestContext.Current.CancellationToken));
     }
 
-    private sealed class MockHandler(Func<HttpRequestMessage, Task<HttpResponseMessage>> handler)
+    private sealed class MockHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler)
         : HttpMessageHandler
     {
+        public MockHandler(Func<HttpRequestMessage, Task<HttpResponseMessage>> handler)
+            : this((request, _) => handler(request))
+        {
+        }
+
         protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request, CancellationToken ct) => handler(request);
+            HttpRequestMessage request, CancellationToken ct) => handler(request, ct);
     }
 }
