@@ -21,10 +21,10 @@ tags:
   description: Schema API - Core Schema related endpoints
 - name: health-check-api
   description: Health Check API
-- name: info
-  description: Version info endpoint
 - name: system-schema-api
   description: System Schema API - System Schema related endpoints
+- name: info
+  description: Version info endpoint
 paths:
   /schemas/system:
     put:
@@ -275,9 +275,10 @@ paths:
         \ updating schema content or by providing the same schema content.</p> <p>**Note:**\
         \ The schema may refer to other schema definitions in `DEVELOPMENT` state.\
         \ If those schemas are updated themselves, it is the developer's responsibility\
-        \ to PUT the dependent schemas again to update the schemas. Scope for a schema\
-        \ can't be updated, its a system defined value.</p> <p>Required roles:  `service.schema-service.editors`\
-        \ groups to update schema.</p>"
+        \ to PUT the dependent schemas again to update the schemas. Scope can't be\
+        \ updated - it is system-assigned by create API (private ->\
+        \ `INTERNAL`; `/schemas/system` -> `SHARED`).</p> <p>Required roles:\
+        \  `service.schema-service.editors` groups to update schema.</p>"
       operationId: upsertSchema
       parameters:
       - name: data-partition-id
@@ -359,10 +360,10 @@ paths:
         \ if not present. <p>If lower minor versions are registered the service validates\
         \ the new schema against breaking changes; if breaking changes are discovered\
         \ the request fails.</p> <p>**Note:** The schema must not reference other\
-        \ schemas with status `DEVELOPMENT`. Scope to a schema will be set by system\
-        \ based on partition id (`SHARED` for common tenant and `INTERNAL` for private\
-        \ tenant). </p><p>Required roles : `service.schema-service.editors` groups\
-        \ to create schema.</p>"
+        \ schemas with status `DEVELOPMENT`. Scope is system-assigned by create API\
+        \ (`INTERNAL` for the private schema API; `SHARED` for `/schemas/system`).\
+        \ </p><p>Required roles : `service.schema-service.editors` groups to create\
+        \ schema.</p>"
       operationId: createSchema
       parameters:
       - name: data-partition-id
@@ -423,6 +424,71 @@ paths:
                 $ref: "#/components/schemas/AppError"
         "503":
           description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+      security:
+      - Authorization: []
+  /schemas/system/{id}/references:
+    get:
+      tags:
+      - system-schema-api
+      summary: Lists schemas that $ref a given system schema
+      description: "Returns the ids of schemas that reference the given system schema\
+        \ via `$ref`: other schemas in the system store, plus private tenant schemas\
+        \ that still `$ref` the shared id. This is a read-only impact preview for delete\
+        \ planning - it does not delete the schema and is not gated by `featureFlag.schemaDelete.enabled`.\
+        \ Returns an empty list when no dependents exist. Do not pass a `data-partition-id`\
+        \ header. <p>**Supported `$ref` forms (exact match only):** `\"$ref\": \"\
+        <schemaId>\"` and `\"$ref\": \"#/definitions/<schemaId>\"`. Other forms (relative\
+        \ file URIs, un-normalized fragments, alternate definition paths) are **not**\
+        \ listed.</p> <p>**Authorization intent:** Only callers who can delete system\
+        \ schemas may preview system `$ref` impact. Required authorization is therefore\
+        \ the same as system DELETE / PUT (`service.system-schema-service.editors`\
+        \ / service admin via `@authorizationFilterSA`), not a viewers / read-only\
+        \ system role. (Private `GET /schema/{id}/references` remains viewers because\
+        \ private DELETE is editors and viewers already share tenant read access.)</p>"
+      operationId: getSystemSchemaReferences
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Referencing schema ids returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaReferencesResponse"
+        "400":
+          description: Bad user input or invalid schema ID format
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "403":
+          description: User not authorized to perform the action.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "404":
+          description: Requested Schema not found in system repository
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "500":
+          description: Internal Server Error
           content:
             application/json:
               schema:
@@ -510,6 +576,166 @@ paths:
                 $ref: "#/components/schemas/AppError"
       security:
       - Authorization: []
+    delete:
+      tags:
+      - schema-api
+      summary: Deletes an individual schema in development status from a private partition.
+      description: "Deletes a private schema from the repository. Deletion is ONLY\
+        \ allowed if the schema status is `DEVELOPMENT` and its scope is `INTERNAL`\
+        \ (partition-scoped). Once a schema is `PUBLISHED` or `OBSOLETE`, deletion\
+        \ via this API is forbidden. `SHARED` (system) schemas are not deleted via\
+        \ this private endpoint - use `DELETE /schemas/system/{id}` for SHARED\
+        \ DEVELOPMENT schemas. <p>**DEVELOPMENT abstract fragments / `$ref` dependents:**\
+        \ If any other schema in the same partition references this schema via `$ref`,\
+        \ DELETE returns `400` and lists the dependent schema ids. Remove or update\
+        \ those dependents before deleting the referenced DEVELOPMENT schema. Use\
+        \ `GET /schema/{id}/references` to list dependents without deleting.</p> <p>**Supported\
+        \ `$ref` forms (exact match only):** `\"$ref\": \"<schemaId>\"` and `\"$ref\"\
+        : \"#/definitions/<schemaId>\"` (OSDU WKS / abstract-fragment conventions).\
+        \ Other forms (relative file URIs, un-normalized fragments, alternate definition\
+        \ paths) are **not** detected.</p> <p>**Known limitation:** The `$ref` check\
+        \ is not transactional with store cleanup (TOCTOU): a dependent can be created\
+        \ between the check and delete. Acceptable for DEVELOPMENT cleanup; re-check\
+        \ with `GET .../references` or retry DELETE if needed.</p> <p>Gated by `featureFlag.schemaDelete.enabled`\
+        \ (returns `405` when disabled).</p> <p>Required roles: `service.schema-service.editors`\
+        \ groups.</p>"
+      operationId: deleteSchema
+      parameters:
+      - name: id
+        in: path
+        description: The system id of the schema
+        required: true
+        schema:
+          type: string
+      - name: data-partition-id
+        in: header
+        description: Tenant Id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Schema deleted successfully
+        "400":
+          description: "Bad user input, schema state is invalid for deletion (e.g.,\
+            \ status is PUBLISHED/OBSOLETE, or scope is SHARED on this private API),\
+            \ another schema in the same partition still $ref's this id (dependents\
+            \ listed), or invalid schema ID format."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "403":
+          description: User lacks required role permissions to perform schema deletion.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "404":
+          description: Requested Schema not found in repository.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "405":
+          description: Method not allowed. Schema DELETE API is disabled.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "500":
+          description: "Internal Server Error. If blob cleanup failed, the schema stays pending deletion; retry DELETE to finish it."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "502":
+          description: Bad Gateway
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "503":
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+      security:
+      - Authorization: []
+  /schema/{id}/references:
+    get:
+      tags:
+      - schema-api
+      summary: Lists tenant-store schemas that $ref a given schema
+      description: "Returns the ids of other schemas in the same private (tenant)\
+        \ store that reference the given schema via `$ref`. This is a read-only impact\
+        \ preview for delete planning - it does not delete the schema and\
+        \ is not gated by `featureFlag.schemaDelete.enabled`. Returns an empty list\
+        \ when no dependents exist. <p>**Supported `$ref` forms (exact match only):**\
+        \ `\"$ref\": \"<schemaId>\"` and `\"$ref\": \"#/definitions/<schemaId>\"`.\
+        \ Other forms (relative file URIs, un-normalized fragments, alternate definition\
+        \ paths) are **not** listed.</p> <p>Required roles: `service.schema-service.viewers`\
+        \ groups.</p>"
+      operationId: getSchemaReferences
+      parameters:
+      - name: id
+        in: path
+        description: The system id of the schema
+        required: true
+        schema:
+          type: string
+      - name: data-partition-id
+        in: header
+        description: Tenant Id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Referencing schema ids returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaReferencesResponse"
+        "400":
+          description: Bad user input or invalid schema ID format
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "403":
+          description: User not authorized to perform the action.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "404":
+          description: Requested Schema not found in repository
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+      security:
+      - Authorization: []
   /liveness_check:
     get:
       tags:
@@ -554,6 +780,91 @@ paths:
               schema:
                 $ref: "#/components/schemas/VersionInfo"
       security: []
+  /schemas/system/{id}:
+    delete:
+      tags:
+      - system-schema-api
+      summary: Deletes an individual SHARED schema in development status from the
+        system store.
+      description: "Deletes a SHARED (system) schema from the repository. Deletion\
+        \ is ONLY allowed if the schema status is `DEVELOPMENT`. Once a schema is\
+        \ `PUBLISHED` or `OBSOLETE`, deletion is forbidden to protect data integrity.\
+        \ Deletion is also refused with `400` if any other system-store schema **or**\
+        \ a private tenant schema still `$ref`s this id (response lists those schema\
+        \ ids). Use `GET /schemas/system/{id}/references` to list dependents without\
+        \ deleting. Gated by `featureFlag.schemaDelete.enabled`\
+        \ (returns `405` when disabled). Do not pass a `data-partition-id` header.\
+        \ <p>**Supported `$ref` forms (exact match only):** `\"$ref\": \"<schemaId>\"\
+        ` and `\"$ref\": \"#/definitions/<schemaId>\"` (OSDU WKS / abstract-fragment\
+        \ conventions). Other forms (relative file URIs, un-normalized fragments,\
+        \ alternate definition paths) are **not** detected.</p> <p>**Known limitation:**\
+        \ The `$ref` check is not transactional with store cleanup (TOCTOU): a dependent\
+        \ can be created between the check and delete. Acceptable for DEVELOPMENT\
+        \ cleanup; re-check with `GET .../references` or retry DELETE if needed.</p>\
+        \ <p>Required authorization: same as system-schema write (`service.system-schema-service.editors`\
+        \ / service admin).</p>"
+      operationId: deleteSystemSchema
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: System schema deleted successfully
+        "400":
+          description: "Bad user input: schema state is invalid for deletion (e.g.,\
+            \ status is PUBLISHED/OBSOLETE), another system or private-tenant schema\
+            \ still $ref's this id (dependents listed), or invalid schema ID format."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "403":
+          description: User not authorized to perform the action.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "404":
+          description: Requested Schema not found in system repository.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "405":
+          description: Method not allowed. Schema DELETE API is disabled.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "500":
+          description: "Internal Server Error. If blob cleanup failed, the schema stays pending deletion; retry DELETE to finish it."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "502":
+          description: Bad Gateway
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+        "503":
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppError"
+      security:
+      - Authorization: []
 components:
   schemas:
     SchemaIdentity:
@@ -632,8 +943,10 @@ components:
           title: SchemaStatus
         scope:
           type: string
-          description: Schema visibility — INTERNAL (partition-scoped) or SHARED (platform-wide).
-            System-assigned based on the partition-id.
+          description: "Schema visibility — INTERNAL (partition-scoped) or SHARED\
+            \ (platform-wide). System-assigned by create/update API: private schema\
+            \ API → INTERNAL; system schema API (`/schemas/system`) → SHARED. Not\
+            \ client-selectable."
           enum:
           - INTERNAL
           - SHARED
@@ -680,6 +993,21 @@ components:
           type: string
           description: Detailed error message.
           example: Invalid record format.
+    SchemaReferencesResponse:
+      type: object
+      description: "Lists schema ids that $ref the queried schema (private: same tenant store; system: system store plus private tenant catalogs)"
+      properties:
+        id:
+          type: string
+          description: The system id of the queried schema
+          example: osdu:wks:wellbore:1.0.0
+        referencingSchemaIds:
+          type: array
+          items:
+            type: string
+            description: Schema id that $ref's the queried schema
+            example: osdu:wks:well:2.0.0
+      title: Schema References Response
     SchemaInfoResponse:
       type: object
       description: The response for a GET schema request
