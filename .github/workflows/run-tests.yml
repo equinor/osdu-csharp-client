@@ -42,7 +42,9 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "11.x"
+          dotnet-version: |
+            10.x
+            11.x
 
       - name: Restore pinned Kiota
         run: dotnet tool restore
@@ -56,12 +58,13 @@ jobs:
         run: dotnet build OsduCsharpClient.slnx --configuration Release
 
       # Unit tests only — the integration tests need credentials for a live OSDU instance.
+      # No fixed report name: the .NET 10 and .NET 11 runs would overwrite each other.
       - name: Run unit tests
         run: >
           dotnet test tests/OsduCsharpClient.Tests/OsduCsharpClient.Tests.csproj
           --configuration Release
           --no-build
-          --report-xunit-trx --report-xunit-trx-filename test-results.trx
+          --report-xunit-trx
 
       - name: Upload test results
         if: ${{ !cancelled() }}

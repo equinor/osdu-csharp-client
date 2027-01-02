@@ -50,7 +50,16 @@ How it works:
 
 1. On merge to `main`, Release Please checks new commits since the last release using the [Conventional Commits](https://www.conventionalcommits.org/) format.
 2. When releasable changes are found, Release Please creates or updates a release pull request that bumps the version in [`OsduCsharpClient.csproj`](../src/OsduCsharpClient/OsduCsharpClient.csproj) and updates [`CHANGELOG.md`](../CHANGELOG.md).
-3. When the release pull request is merged, the release workflow creates a GitHub release and publishes the NuGet package.
+3. When the release pull request is merged, the release workflow creates a GitHub release and publishes both NuGet packages to GitHub Packages and nuget.org.
+
+### Publishing to nuget.org
+
+The workflow uses [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing), so there is no API key to store or rotate. It needs a one-time setup by a member of the [Equinor organization on nuget.org](https://www.nuget.org/profiles/Equinor):
+
+1. On nuget.org, open **Trusted Publishing** and add a policy with the Equinor organization as package owner, repository owner `equinor`, repository `osdu-csharp-client` and workflow file `release.yml`. Leave the environment empty.
+2. In this repository, add the Actions secret `NUGET_USER` with the nuget.org username (not the email address) of the person who created the policy.
+
+The policy stops working if that person leaves the organization on nuget.org.
 
 ## Updating OpenAPI Specs
 

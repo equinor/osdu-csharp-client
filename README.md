@@ -8,10 +8,12 @@ It provides typed, async clients for various OSDU core services, allowing for ea
 
 ## Prerequisites
 
-- [.NET 11 SDK](https://dotnet.microsoft.com/download)
+- .NET 10 or .NET 11
 
-Both client packages target .NET 11 only. Applications staying on .NET 10 should
-keep using the 3.x package versions.
+Both client packages target .NET 10 (LTS) and .NET 11. Version 4.0 targeted .NET 11
+only, so applications on .NET 10 need 3.x or 4.1 and later. Building this repository
+needs the [.NET 11 SDK](https://dotnet.microsoft.com/download) and, to run the tests
+for both targets, the .NET 10 runtime.
 
 For regenerating clients locally:
 
@@ -25,20 +27,14 @@ For regenerating clients locally:
 
 ## Installation
 
-The package is published to [GitHub Packages](https://github.com/equinor/osdu-csharp-client/packages).
-
-Add the Equinor NuGet feed (once per machine), then install the package:
-
 ```sh
-dotnet nuget add source "https://nuget.pkg.github.com/equinor/index.json" \
-  --name equinor-github \
-  --username <your-github-username> \
-  --password <your-github-personal-access-token>
-
 dotnet add package Equinor.OsduCsharpClient
 ```
 
-> The personal access token needs the `read:packages` scope. Generate one at [github.com/settings/tokens](https://github.com/settings/tokens).
+The packages are published to [nuget.org](https://www.nuget.org/packages/Equinor.OsduCsharpClient),
+so no extra feed or token is needed. Releases also go to
+[GitHub Packages](https://github.com/equinor/osdu-csharp-client/packages), which holds every
+version from before the packages were on nuget.org.
 
 ### Authentication packages
 
@@ -94,16 +90,16 @@ if (result?.Results is not null)
 }
 ```
 
-`OsduConfig.FromConfiguration(IConfiguration)` binds the `Osdu` section (`Server`, `DataPartitionId`, `Authority`, `ClientId`, `Scopes`) from any standard .NET configuration source — `appsettings.json`, environment variables (`Osdu__Server`), user secrets, etc. See [docs/environment-and-tests.md](docs/environment-and-tests.md) for setup.
+`OsduConfig.FromConfiguration(IConfiguration)` binds the `Osdu` section (`Server`, `DataPartitionId`, `Authority`, `ClientId`, `Scopes`) from any standard .NET configuration source — `appsettings.json`, environment variables (`Osdu__Server`), user secrets, etc. See [docs/environment-and-tests.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/environment-and-tests.md) for setup.
 
 Only `Server` and `DataPartitionId` are required by the core configuration. The MSAL
 providers additionally require `Authority`, `ClientId`, and `Scopes`; custom or static
 token providers do not. Read-only HTTP retries are disabled by default; see
-[retry policy](docs/usage.md#read-only-retries) for the explicit opt-in and limits.
+[retry policy](https://github.com/equinor/osdu-csharp-client/blob/main/docs/usage.md#read-only-retries) for the explicit opt-in and limits.
 
-For low-level usage (constructing service clients directly with a raw adapter), see [docs/usage.md](docs/usage.md).
+For low-level usage (constructing service clients directly with a raw adapter), see [docs/usage.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/usage.md).
 
-Wellbore DDMS bulk data (well-log curves) can be read and written as Parquet via `osdu.WellboreDdmsBulk` — including chunked session writes for large datasets. See [docs/usage.md](docs/usage.md#wellbore-ddms-parquet-bulk-data).
+Wellbore DDMS bulk data (well-log curves) can be read and written as Parquet via `osdu.WellboreDdmsBulk` — including chunked session writes for large datasets. See [docs/usage.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/usage.md#wellbore-ddms-parquet-bulk-data).
 
 ## Typed schema models (optional companion)
 
@@ -159,7 +155,7 @@ dotnet test OsduCsharpClient.slnx
 OSDU_RUN_INTEGRATION_TESTS=true dotnet test tests/OsduCsharpClient.IntegrationTests/OsduCsharpClient.IntegrationTests.csproj
 ```
 
-For configuration setup, optional variables, and detailed test commands, see [docs/environment-and-tests.md](docs/environment-and-tests.md).
+For configuration setup, optional variables, and detailed test commands, see [docs/environment-and-tests.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/environment-and-tests.md).
 
 ## Development
 
@@ -173,13 +169,13 @@ python3 generate_all.py
 dotnet build OsduCsharpClient.slnx
 ```
 
-For release flow, OpenAPI update steps, response media type normalization, client regeneration, and project structure details, see [docs/development.md](docs/development.md).
+For release flow, OpenAPI update steps, response media type normalization, client regeneration, and project structure details, see [docs/development.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/development.md).
 
 ## Documentation
 
-- Environment and tests: [docs/environment-and-tests.md](docs/environment-and-tests.md)
-- Usage examples (including raw JSON access): [docs/usage.md](docs/usage.md)
-- Development and release workflow: [docs/development.md](docs/development.md)
+- Environment and tests: [docs/environment-and-tests.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/environment-and-tests.md)
+- Usage examples (including raw JSON access): [docs/usage.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/usage.md)
+- Development and release workflow: [docs/development.md](https://github.com/equinor/osdu-csharp-client/blob/main/docs/development.md)
 
 ## Related projects
 
@@ -188,4 +184,4 @@ For release flow, OpenAPI update steps, response media type normalization, clien
 
 ## License
 
-Ref. [License Information](LICENSE)
+Ref. [License Information](https://github.com/equinor/osdu-csharp-client/blob/main/LICENSE)
