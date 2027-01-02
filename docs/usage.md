@@ -110,6 +110,38 @@ if (result?.Results is not null)
 }
 ```
 
+### Reading every search result
+
+`Query` returns one page, and Search does not serve more than 1000 hits per request.
+`QueryAllAsync` follows the cursor for you and fetches the next page only when you have
+read the current one:
+
+```csharp
+var request = new CursorQueryRequest
+{
+    Kind = new() { CursorQueryRequestKindString = "osdu:wks:work-product-component--WellLog:*" },
+    ReturnedFields = ["id", "kind"],
+};
+
+await foreach (var hit in osdu.Search.QueryAllAsync(request, cancellationToken: ct))
+    Console.WriteLine(hit.AdditionalData["id"]);
+```
+
+`Limit` is the page size and defaults to 1000. Pass `searchAfter: true` to use search-after
+paging instead of scroll.
+
+### Fetching many records by id
+
+Storage accepts at most 100 ids per request. `GetRecordsAsync` takes any number, splits them
+and runs up to `maxConcurrency` requests at a time (4 by default):
+
+```csharp
+var result = await osdu.Storage.GetRecordsAsync(ids, cancellationToken: ct);
+
+// Storage reports ids it could not return here instead of failing the request.
+if (result.InvalidRecords is { Count: > 0 } || result.RetryRecords is { Count: > 0 }) { /* ... */ }
+```
+
 ### Example: Entitlements service
 
 ```csharp
@@ -488,6 +520,14 @@ var session = await client.WellboreDdmsBulk.OpenSessionAsync(recordId, SessionUp
 await client.WellboreDdmsBulk.WriteSessionChunkParquetAsync(recordId, session.Id!.Value, chunk1, cancellationToken: ct);
 var result = await client.WellboreDdmsBulk.CommitSessionAsync(recordId, session.Id!.Value, cancellationToken: ct);
 // ... or AbandonSessionAsync(recordId, session.Id!.Value)
+```
+
+Chunks are uploaded one at a time unless you pass `maxConcurrency`. Wellbore DDMS accepts
+parallel chunks within a session, in any order, so keep overlapping chunks sequential:
+
+```csharp
+var commit = await client.WellboreDdmsBulk.WriteParquetSessionAsync(
+    recordId, chunks, maxConcurrency: 4, cancellationToken: ct);
 ```
 
 All methods take an `entity` parameter (`WellLogs` default, `WellboreTrajectories`, `PpfgDataset`, `WellPressureTestRawMeasurement`). Payloads are raw Parquet `Stream`s — the package takes no dependency on a Parquet library; encode/decode with e.g. [Parquet.Net](https://www.nuget.org/packages/Parquet.Net) or [Apache.Arrow](https://www.nuget.org/packages/Apache.Arrow). Remapping to `application/octet-stream` is not an option: WBDDMS validates the exact media type and rejects it.
