@@ -8,10 +8,12 @@ It provides typed, async clients for various OSDU core services, allowing for ea
 
 ## Prerequisites
 
-- [.NET 11 SDK](https://dotnet.microsoft.com/download)
+- .NET 10 or .NET 11
 
-Both client packages target .NET 11 only. Applications staying on .NET 10 should
-keep using the 3.x package versions.
+Both client packages target .NET 10 (LTS) and .NET 11. Version 4.0 targeted .NET 11
+only, so applications on .NET 10 need 3.x or 4.1 and later. Building this repository
+needs the [.NET 11 SDK](https://dotnet.microsoft.com/download) and, to run the tests
+for both targets, the .NET 10 runtime.
 
 For regenerating clients locally:
 
