@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Equinor.OsduCsharpClient.Facade;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Xunit;
@@ -81,14 +82,29 @@ public class UntypedNodeJsonExtensionsTests
     }
 
     [Fact]
+    public void RoundTrip_Poco_WithSourceGeneratedMetadata_PreservesValues()
+    {
+        var node = new Curve { Mnemonic = "GR", NumberOfColumns = 1 }
+            .ToUntypedNode(CurveJsonContext.Default.Curve);
+        var result = node.Deserialize(CurveJsonContext.Default.Curve);
+
+        Assert.Equal("GR", result!.Mnemonic);
+        Assert.Equal(1, result.NumberOfColumns);
+        Assert.Null(new UntypedNull().Deserialize(CurveJsonContext.Default.Curve));
+    }
+
+    [Fact]
     public void Deserialize_UntypedNull_ReturnsDefault()
     {
         Assert.Null(new UntypedNull().Deserialize<Curve>());
     }
 
-    private sealed class Curve
+    internal sealed class Curve
     {
         public string? Mnemonic { get; set; }
         public int NumberOfColumns { get; set; }
     }
 }
+
+[JsonSerializable(typeof(UntypedNodeJsonExtensionsTests.Curve))]
+internal sealed partial class CurveJsonContext : JsonSerializerContext;

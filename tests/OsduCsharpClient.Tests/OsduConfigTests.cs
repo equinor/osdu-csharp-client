@@ -141,6 +141,51 @@ public class OsduConfigTests
         Assert.Equal("https://custom.example.com/search", config.UrlFor("search"));
     }
 
+    [Theory]
+    [InlineData("TimeoutSeconds", "soon")]
+    [InlineData("EnableReadRetries", "maybe")]
+    [InlineData("RetryAttempts", "2.5")]
+    [InlineData("Server", " ")]
+    public void FromConfiguration_InvalidValue_NamesTheSetting(string key, string value)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Osdu:Server"] = "https://test.example.com",
+                ["Osdu:DataPartitionId"] = "test",
+                [$"Osdu:{key}"] = value,
+            })
+            .Build();
+
+        var ex = Assert.Throws<OsduException>(() => OsduConfig.FromConfiguration(configuration));
+        Assert.Contains(key, ex.Message);
+    }
+
+    [Fact]
+    public void FromConfiguration_BindsEveryProperty()
+    {
+        // The binding is hand-written, so a new setting that is not added there must fail here.
+        var settable = typeof(OsduConfig).GetProperties().Where(p => p.SetMethod is not null).ToList();
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(settable.ToDictionary(
+                p => p.PropertyType.IsInterface ? $"Osdu:{p.Name}:search" : $"Osdu:{p.Name}",
+                p => (string?)(p.PropertyType == typeof(bool) ? "true"
+                    : p.PropertyType == typeof(double) ? "12.5"
+                    : p.PropertyType == typeof(int) ? "12"
+                    : "set")))
+            .Build();
+
+        var config = OsduConfig.FromConfiguration(configuration);
+
+        Assert.All(settable, p => Assert.Equal(
+            p.PropertyType == typeof(bool) ? true
+            : p.PropertyType == typeof(double) ? 12.5
+            : p.PropertyType == typeof(int) ? 12
+            : p.PropertyType.IsInterface ? new Dictionary<string, string> { ["search"] = "set" }
+            : (object)"set",
+            p.GetValue(config)));
+    }
+
     private static OsduConfig MakeConfig(string server) => new()
     {
         Server = server,

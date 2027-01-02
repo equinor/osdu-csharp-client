@@ -395,6 +395,17 @@ record.Data = myWellLog.ToUntypedNode();                // POCO  -> UntypedNode
 MyWellLog? wl = result?.Data.Deserialize<MyWellLog>();   // UntypedNode -> POCO
 ```
 
+With trimming or NativeAOT, pass source-generated metadata instead. The overloads above use
+reflection and give a build warning there:
+
+```csharp
+[JsonSerializable(typeof(MyWellLog))]
+partial class MyJsonContext : JsonSerializerContext;
+
+record.Data = myWellLog.ToUntypedNode(MyJsonContext.Default.MyWellLog);
+MyWellLog? wl = result?.Data.Deserialize(MyJsonContext.Default.MyWellLog);
+```
+
 **JSON Merge Patch (Storage `PATCH /records/{id}`):**
 
 The merge-patch request body uses the same pattern — `RecordMergePatchRequest.Data` is also an `UntypedNode`. Per [RFC 7396](https://datatracker.ietf.org/doc/html/rfc7396), include a JSON `null` to delete a nested key:

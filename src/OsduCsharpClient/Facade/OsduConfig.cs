@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Microsoft.Extensions.Configuration;
 
 namespace Equinor.OsduCsharpClient.Facade;
@@ -80,19 +81,46 @@ public record OsduConfig
         if (!section.Exists())
             throw new OsduException($"Missing configuration section '{sectionName}'.");
 
-        var config = section.Get<OsduConfig>()
-            ?? throw new OsduException($"Could not bind configuration section '{sectionName}'.");
+        // Read by hand: reflection-based binding and validation do not work with trimming or
+        // NativeAOT, and the binding source generator cannot set required and init members.
+        var defaults = new OsduConfig { Server = string.Empty, DataPartitionId = string.Empty };
+        var config = new OsduConfig
+        {
+            Server = Required(nameof(Server)),
+            DataPartitionId = Required(nameof(DataPartitionId)),
+            Authority = section[nameof(Authority)] ?? defaults.Authority,
+            ClientId = section[nameof(ClientId)] ?? defaults.ClientId,
+            Scopes = section[nameof(Scopes)] ?? defaults.Scopes,
+            TimeoutSeconds = Parse(nameof(TimeoutSeconds), defaults.TimeoutSeconds),
+            EnableReadRetries = section[nameof(EnableReadRetries)] is not { } retries
+                ? defaults.EnableReadRetries
+                : bool.TryParse(retries, out var enabled)
+                    ? enabled
+                    : throw Invalid($"'{retries}' is not a valid {nameof(EnableReadRetries)}."),
+            RetryAttempts = Parse(nameof(RetryAttempts), defaults.RetryAttempts),
+            EndpointOverrides = section.GetSection(nameof(EndpointOverrides)).GetChildren()
+                .Where(child => child.Value is not null)
+                .ToDictionary(child => child.Key, child => child.Value!),
+        };
 
-        try
-        {
-            Validator.ValidateObject(config, new ValidationContext(config), validateAllProperties: true);
-        }
-        catch (ValidationException ex)
-        {
-            throw new OsduException(
-                $"Invalid configuration in section '{sectionName}': {ex.Message}", ex);
-        }
+        if (config.RetryAttempts < 0)
+            throw Invalid($"{nameof(RetryAttempts)} must not be negative.");
 
         return config;
+
+        string Required(string key) =>
+            section[key] is { } value && !string.IsNullOrWhiteSpace(value)
+                ? value
+                : throw Invalid($"The {key} field is required.");
+
+        T Parse<T>(string key, T defaultValue) where T : ISpanParsable<T> =>
+            section[key] is not { } value
+                ? defaultValue
+                : T.TryParse(value, CultureInfo.InvariantCulture, out var parsed)
+                    ? parsed
+                    : throw Invalid($"'{value}' is not a valid {key}.");
+
+        OsduException Invalid(string problem) =>
+            new($"Invalid configuration in section '{sectionName}': {problem}");
     }
 }
