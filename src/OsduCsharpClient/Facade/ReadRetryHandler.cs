@@ -63,8 +63,8 @@ internal sealed class ReadRetryHandler(int maxRetries, Uri? searchBaseUrl = null
         actual.AbsolutePath == expected.AbsolutePath;
 
     private static bool IsTransient(HttpStatusCode status) =>
-        status is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable
-            or HttpStatusCode.GatewayTimeout;
+        status is HttpStatusCode.TooManyRequests or HttpStatusCode.BadGateway
+            or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout;
 
     internal static TimeSpan RetryDelay(HttpResponseMessage response, int retry, DateTimeOffset now)
     {
